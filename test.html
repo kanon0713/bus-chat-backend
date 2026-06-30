@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Message API Test</title>
+</head>
+<body>
+  <h1>メッセージAPIテスト</h1>
+
+  <h2>メッセージ追加</h2>
+
+  <input type="text" id="username" placeholder="ユーザー名">
+  <input type="text" id="message" placeholder="メッセージ">
+  <button onclick="addMessage()">追加</button>
+
+  <hr>
+
+  <h2>メッセージ一覧</h2>
+
+  <button onclick="loadMessages()">一覧取得</button>
+
+  <ul id="list"></ul>
+
+  <script>
+    const API = "http://localhost:3018/api/messages";
+
+    async function loadMessages() {
+      const res = await fetch(API);
+      const data = await res.json();
+
+      const list = document.getElementById("list");
+      list.innerHTML = "";
+
+      data.forEach(msg => {
+        list.innerHTML += `
+          <li>
+            <b>${msg.username}</b> :
+            ${msg.message}
+            <button onclick="deleteMessage(${msg.id})">
+              削除
+            </button>
+          </li>
+        `;
+      });
+    }
+
+    async function addMessage() {
+      const username = document.getElementById("username").value;
+      const message = document.getElementById("message").value;
+
+      await fetch(API, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          username,
+          message
+        })
+      });
+
+      loadMessages();
+    }
+
+    async function deleteMessage(id) {
+      await fetch(API + "/" + id, {
+        method: "DELETE"
+      });
+
+      loadMessages();
+    }
+
+    loadMessages();
+  </script>
+</body>
+</html>
